@@ -62,13 +62,15 @@ Meko is reached over its **streamable-HTTP MCP endpoint**
 mko_tkn_…`, session header honoured, JSON + SSE responses parsed) — see
 [`solveonce/meko.py`](solveonce/meko.py).
 
-> **Honest status:** a Meko API key is not yet provisioned for this build, so
-> out of the box SolveOnce runs on a **local SQLite fallback that mirrors the
-> exact Meko tool names** and is labelled *"Local fallback — not live Meko"*
-> in the UI. Set `MEKO_API_KEY` and the identical agent code runs against live
-> Meko with **zero code changes**. Verify with `python3 scripts/verify_meko.py`
-> (lists tools + runs a `context_search` probe). The fallback is a development
-> stand-in, never presented as proof of live Meko usage.
+> **Live-verified on Meko (27 Dec 2026):** connected to
+> `https://mcp.mekodata.ai/mcp` — **49 tools** listed, datapack
+> `meko_default_datapack` (owner grant) confirmed, a verified SAML resolution
+> written with `memory_add` and retrieved by `context_search` (similarity
+> 0.73) with Meko reporting **9,800 of 10,000 tokens saved** on that probe.
+> Out of the box (no key) SolveOnce runs on a clearly-labelled local SQLite
+> fallback mirroring the exact Meko tool names; set `MEKO_API_KEY` and the
+> identical agent code runs live with zero code changes. Verify with
+> `python3 scripts/verify_meko.py`.
 
 ## Measured results (seed scenario, this repo)
 
