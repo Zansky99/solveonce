@@ -1,0 +1,7 @@
+.env
+*.env
+*api-key*
+*secret*
+data/*.db
+__pycache__/
+*.pyc

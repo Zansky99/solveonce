@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SolveOnce — Never Solve It Twice</title>
+<style>
+:root{--bg:#0b1017;--panel:#121a26;--panel2:#0f1622;--line:#223148;--ink:#e8eef7;--mut:#8fa3bd;
+--teal:#2dd4bf;--amber:#f5b544;--red:#fb7185;--blue:#60a5fa;--green:#34d399;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.5 -apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--teal)}header{display:flex;align-items:center;gap:16px;padding:16px 24px;
+border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:5}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--teal);color:#06231f;
+display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{font-size:21px;margin:0;letter-spacing:-.02em}h1 span{color:var(--teal)}
+.tag{color:var(--mut);font-size:13px}
+.badge{margin-left:auto;padding:7px 12px;border-radius:999px;border:1px solid var(--amber);
+color:var(--amber);font-size:12.5px;font-weight:650}
+.badge.live{border-color:var(--green);color:var(--green)}
+button{background:var(--teal);color:#06231f;border:0;border-radius:10px;padding:10px 16px;
+font-weight:750;cursor:pointer;font-size:14px}button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+main{padding:20px 24px 40px;max-width:1560px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.stat .n{font-size:30px;font-weight:850;letter-spacing:-.03em}
+.stat .l{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+.stat .s{color:var(--mut);font-size:13px;margin-top:2px}
+.grid{display:grid;grid-template-columns:340px 1fr 380px;gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 14px}
+.ticket{padding:13px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;background:var(--panel2)}
+.ticket:hover{border-color:var(--teal)}.ticket.sel{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.ticket .subj{font-weight:700;font-size:14.5px}.ticket .meta{color:var(--mut);font-size:12.5px;margin-top:3px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;margin-right:6px}
+.p-open{background:#3b2f10;color:var(--amber)}.p-resolved{background:#0d2f26;color:var(--green)}
+.p-mem{background:#33270a;color:var(--amber);border:1px solid var(--amber)}
+.p-urgent{background:#3a1420;color:var(--red)}
+.agent{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.agent:last-child{border:0}.dot{width:11px;height:11px;border-radius:50%;background:#33465f;margin-top:6px;flex:none}
+.agent.on .dot{background:var(--teal);box-shadow:0 0 0 5px rgba(45,212,191,.18)}
+.agent b{font-size:14.5px}.agent .role{color:var(--mut);font-size:13px}
+.agent .st{margin-left:auto;color:var(--mut);font-size:12.5px;text-align:right;max-width:150px}
+.ctx{border-left:3px solid var(--blue);padding:9px 12px;margin-bottom:10px;background:var(--panel2);border-radius:0 10px 10px 0}
+.ctx.memory-promoted,.ctx.memory{border-color:var(--amber)}
+.ctx .t{font-weight:700;font-size:13.5px}.ctx .m{color:var(--mut);font-size:12px}
+.ctx .x{color:#c3d2e6;font-size:13px;margin-top:4px}
+.scorebar{height:5px;background:#223148;border-radius:3px;margin-top:7px}.scorebar i{display:block;height:100%;background:var(--teal);border-radius:3px}
+.trace{position:relative;padding-left:22px}.trace:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.step{position:relative;padding:8px 0}.step:before{content:"";position:absolute;left:-21px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--teal)}
+.step .a{font-weight:750}.step .tool{color:var(--amber);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.step .d{color:var(--mut);font-size:13.5px}.step .ms{color:#5d728f;font-size:12px}
+pre.sol{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+padding:16px;font:14px/1.65 inherit;margin:0}
+.bars{margin-top:8px}.bar-row{display:grid;grid-template-columns:118px 1fr 92px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.bar{height:20px;background:#1a2639;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%}
+.bar .base{background:var(--red)}.bar .slice{background:var(--teal)}
+.big-save{font-size:34px;font-weight:900;color:var(--teal);letter-spacing:-.03em}
+input,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+border-radius:10px;padding:10px 12px;margin-bottom:10px;font:inherit;font-size:14px}
+.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+footer{color:var(--mut);font-size:12.5px;padding:0 24px 30px;max-width:1560px;margin:0 auto}
+@media(max-width:1150px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header>
+  <div class="logo">S1</div>
+  <div><h1>Solve<span>Once</span></h1><div class="tag">Agentic support desk — never solve it twice. Powered by Meko shared context.</div></div>
+  <div class="badge" id="backendBadge">checking backend…</div>
+  <button id="demoBtn" onclick="runDemo()">▶ Run demo scenario</button>
+  <button class="ghost" onclick="resetAll()">Reset</button>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <div class="grid">
+    <div>
+      <div class="card"><h2>Ticket queue · global</h2><div id="queue"></div></div>
+      <div class="card"><h2>New ticket</h2>
+        <input id="ntCustomer" placeholder="Customer name" value="Sofia Rossi">
+        <input id="ntCompany" placeholder="Company (city, country)" value="Alpen Hotels (Innsbruck, AT)">
+        <input id="ntSubject" placeholder="Subject" value="Okta SSO: assertion not yet valid for our agents">
+        <textarea id="ntBody" rows="4">Since this morning our agents get 'SAML assertion expired or not yet valid' with Okta SSO. Owners can use password login. Nothing changed on our side.</textarea>
+        <button onclick="newTicket()">Submit &amp; auto-resolve</button>
+        <p class="mut">Try it after the demo: this ticket should be answered straight from promoted memory.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="detail"><h2>Ticket</h2><p class="mut">Select a ticket, or run the demo scenario.</p></div>
+      <div class="card"><h2>Decision trace</h2><div id="trace"><p class="mut">Every agent step is written to a Meko conversation.</p></div></div>
+    </div>
+    <div>
+      <div class="card"><h2>Agents</h2><div id="agents"></div></div>
+      <div class="card"><h2>Token economics</h2><div id="tokens"></div></div>
+      <div class="card"><h2>Meko context slice</h2><div id="context"><p class="mut">Solver must call context_search before answering.</p></div></div>
+    </div>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script>
+let S=null, SEL=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+async function api(path,opts){const r=await fetch(path,opts);const j=await r.json();if(j.error)throw new Error(j.error);return j}
+async function load(){S=await api('/api/state');SEL=new URLSearchParams(location.search).get('ticket')||SEL;if(!SEL&&S.tickets.length)SEL=S.tickets[0].id;render()}
+function render(){
+  const s=S.summary,t=S.summary.tokens;
+  const live=s.backend_mode==='meko-live';
+  $('backendBadge').textContent=live?'● Meko live':'● Local fallback (SQLite) — not live Meko';
+  $('backendBadge').className='badge'+(live?' live':'');
+  $('stats').innerHTML=[
+    [s.resolved+' / '+s.tickets_total,'Resolved','multi-agent pipeline'],
+    [s.solved_from_memory,'Solved from memory','reuse rate '+s.reuse_rate_pct+'%'],
+    [fmt(t.saved_tokens),'Tokens saved',t.saved_pct+'% vs context-stuffing'],
+    [t.ratio?t.ratio+'×':'—','Context compression','baseline ÷ Meko slice'],
+    [S.kb.docs+' docs','Knowledge base',fmt(S.kb.tokens)+' tokens if stuffed'],
+  ].map(x=>`<div class="stat"><div class="l">${x[1]}</div><div class="n">${x[0]}</div><div class="s">${x[2]}</div></div>`).join('');
+  $('queue').innerHTML=S.tickets.map(x=>`
+    <div class="ticket ${x.id===SEL?'sel':''}" onclick="SEL='${x.id}';render()">
+      <div class="subj">${esc(x.subject)}</div>
+      <div class="meta">${x.id} · ${esc(x.customer)} · ${esc(x.company)}</div>
+      <div style="margin-top:7px"><span class="pill p-${x.status}">${x.status}</span>
+      ${x.priority==='urgent'?'<span class="pill p-urgent">urgent</span>':''}
+      ${x.solved_from_memory?'<span class="pill p-mem">★ solved from memory</span>':''}
+      ${x.category?`<span class="pill" style="background:#16283f;color:var(--blue)">${esc(x.category)}</span>`:''}</div>
+    </div>`).join('');
+  const x=S.tickets.find(v=>v.id===SEL);
+  const activeAgents=new Set((x?.trace||[]).map(v=>v.agent));
+  $('agents').innerHTML=S.agents.map(a=>{
+    const last=[...(x?.trace||[])].reverse().find(v=>v.agent===a.name);
+    return `<div class="agent ${activeAgents.has(a.name)?'on':''}"><div class="dot"></div>
+      <div><b>${a.name}</b><div class="role">${a.role}</div></div>
+      <div class="st">${last?esc(last.action):'idle'}</div></div>`}).join('');
+  if(x){
+    $('detail').innerHTML=`<h2>${x.id} · ${esc(x.channel||'email')}</h2>
+      <div style="font-size:19px;font-weight:800;letter-spacing:-.01em">${esc(x.subject)}</div>
+      <p class="mut">${esc(x.customer)} · ${esc(x.company)}</p><p>${esc(x.body)}</p>
+      ${x.solution?`<h2 style="margin-top:18px">Resolution ${x.solved_from_memory?'· ★ from shared memory':''}
+        ${x.qa?'· QA '+x.qa.score+'/100':''}</h2><pre class="sol">${esc(x.solution)}</pre>
+        ${x.citation?`<p class="mut">Citation: ${esc(x.citation.title)} (relevance ${Number(x.citation.score).toFixed(2)})</p>`:''}
+        ${x.promoted_memory_id?`<p class="mut">Promoted to shared memory: <code>${esc(x.promoted_memory_id)}</code> · artifact <code>${esc(x.artifact_id)}</code></p>`:''}`
+      :`<button onclick="resolveOne('${x.id}')">Resolve with agents</button>`}`;
+    $('trace').innerHTML=x.trace?.length?'<div class="trace">'+x.trace.map(v=>`
+      <div class="step"><span class="a">${esc(v.agent)}</span> — ${esc(v.action)}
+      ${v.tool?`<span class="tool">${esc(v.tool)}</span>`:''} <span class="ms">+${v.at_ms}ms</span>
+      <div class="d">${esc(v.detail)}</div></div>`).join('')+'</div>'
+      :'<p class="mut">Not resolved yet.</p>';
+    $('context').innerHTML=x.context?.length?x.context.map(c=>`
+      <div class="ctx ${esc(c.source)}"><div class="t">${esc(c.title)}</div>
+      <div class="m">${esc(c.source)} · relevance ${Number(c.score).toFixed(2)}</div>
+      <div class="x">${esc(c.excerpt)}…</div>
+      <div class="scorebar"><i style="width:${Math.min(100,c.score*160)}%"></i></div></div>`).join('')
+      :'<p class="mut">Solver must call context_search before answering.</p>';
+  }
+  const m=x?.metrics;
+  $('tokens').innerHTML=m?`
+    <div class="big-save">${m.saved_pct}% saved</div>
+    <div class="mut">on ${x.id} — full knowledge base + memory stuffed into the prompt vs the Meko slice actually retrieved.</div>
+    <div class="bars">
+      <div class="bar-row"><span>Baseline stuffing</span><div class="bar"><i class="base" style="width:100%"></i></div><b>${fmt(m.baseline_tokens)} tok</b></div>
+      <div class="bar-row"><span>Meko slice</span><div class="bar"><i class="slice" style="width:${Math.max(2,100*m.slice_tokens/m.baseline_tokens)}%"></i></div><b>${fmt(m.slice_tokens)} tok</b></div>
+    </div>
+    <p class="mut">Model: ${esc(m.llm_model)}${m.llm_usage?.total_tokens?' · LLM usage '+fmt(m.llm_usage.total_tokens)+' tok':''}<br>
+    Estimator: ~4 chars/token on the exact prompt strings. Tracked via track_token_usage.</p>`
+    :'<p class="mut">Resolve a ticket to measure baseline vs slice.</p>';
+  $('foot').textContent='Backend: '+s.backend_label+' · LLM: '+s.llm+' · Meko tools: '+S.meko_tools.join(', ');
+}
+async function busy(fn){const b=$('demoBtn');b.disabled=true;try{await fn()}catch(e){alert(e.message)}b.disabled=false}
+async function runDemo(){await busy(async()=>{S=await api('/api/demo/run',{method:'POST'});SEL='TCK-1043';render()})}
+async function resolveOne(id){await busy(async()=>{S=await api('/api/tickets/'+id+'/resolve',{method:'POST'});SEL=id;render()})}
+async function resetAll(){await busy(async()=>{S=await api('/api/reset',{method:'POST'});SEL=S.tickets[0]?.id;render()})}
+async function newTicket(){await busy(async()=>{
+  const j=await api('/api/tickets',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({customer:$('ntCustomer').value,company:$('ntCompany').value,
+      subject:$('ntSubject').value,body:$('ntBody').value,resolve:true})});
+  S=j;SEL=j.ticket.id;render()})}
+load();
+</script></body></html>
