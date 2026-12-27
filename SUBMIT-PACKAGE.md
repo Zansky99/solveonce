@@ -1,6 +1,6 @@
 # SolveOnce — ContextCon Submit Package
 
-Deadline: **18 Jan 2027 14:59 WIB** (17 Jan 23:59 PT) · HackerEarth solo registration handled by parent (fizzzo889@gmail.com, email verification pending at 27 Dec 2026)
+Deadline: **18 Jan 2027 14:59 WIB** (17 Jan 23:59 PT) · HackerEarth solo registration COMPLETE 27 Dec 2026 (Registered, team 1 member)
 
 ## Links
 - Repository (public): https://github.com/Zansky99/solveonce
@@ -27,8 +27,19 @@ SolveOnce is a global multi-agent support desk built on one rule: no agent ever 
 - Run live: `MEKO_API_KEY=<key> python3 scripts/verify_meko.py`, then `python3 app.py` (port 8765). Without a key the app runs on a clearly-labelled local fallback mirroring the same tool names.
 
 ## Checklist before submit
-- [ ] HackerEarth account email verified + solo registration complete (parent)
-- [ ] LinkedIn URL if form requires it (ask Asel, never invent)
+- [x] HackerEarth account email verified + solo registration complete (27 Dec 2026)
+- [x] LinkedIn not required (form submitted without it)
 - [ ] Video uploaded, link pasted in form
 - [ ] Repo link + description pasted, theme 02 selected
 - [ ] Submit before 18 Jan 2027 14:59 WIB, screenshot confirmation
+
+## Judging map (bounty audit 27 Dec 2026)
+- Use of Meko 30%: context_search mandatory, memory_add/promote, conversations trace, artifact_put, track_token_usage, datapack — live-verified 49 tools.
+- Impact 25%: global support re-solve problem, 5 cities, reuse from memory.
+- Technical 20%: tests 9/9, MCP streamable-HTTP client, fallback labelled, no secrets in repo (audited git history).
+- Innovation 15%: never-solve-twice rule enforced in agent flow, QA gate before promotion.
+- Presentation 10%: dashboard screenshot, 2:06 demo video, measured token table.
+## DQ risks checked
+- Solo, 18+, global, free, Meko used as context layer: eligible.
+- No paid step, no card. Repo public, video <5 min.
+- Remaining: video URL/upload at submit; submit before deadline; keep repo public.
